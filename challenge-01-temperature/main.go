@@ -5,9 +5,40 @@ import (
 	"unicode"
 )
 
+func convertToCelsius(val float64, unit rune) float64 {
+	var calculatedVal float64
+
+	switch unit {
+	case 'C':
+		calculatedVal = val
+	case 'F':
+		calculatedVal = (val - 32) * 5.0 / 9.0
+	case 'K':
+		calculatedVal = val - 273.15
+	}
+
+	return calculatedVal
+}
+
+func convertToTarget(celVal float64, targetUnit rune) float64 {
+	var targetVal float64
+
+	switch targetUnit {
+	case 'C':
+		targetVal = celVal
+	case 'F':
+		targetVal = (celVal * 9.0 / 5.0) + 32
+	case 'K':
+		targetVal = celVal + 273.15
+	}
+
+	return targetVal
+}
+
 func main() {
-	var srcVal float64
-	var srcUnit rune
+	var srcVal, targetVal float64
+	var srcUnit, targetUnit rune
+	var srcUnitStr, targetUnitStr string
 
 	fmt.Print("Enter temperature value: ")
 	fmt.Scanf("%f\n", &srcVal)
@@ -15,11 +46,23 @@ func main() {
 	fmt.Print("Enter source unit: ")
 	fmt.Scanf("%c\n", &srcUnit)
 	srcUnit = unicode.ToUpper(srcUnit)
+	srcUnitStr = string(srcUnit)
 
 	if srcUnit != 'K' {
-		fmt.Printf("You entered: %f°%c\n", srcVal, srcUnit)
-	} else {
-		fmt.Printf("You entered: %f %c\n", srcVal, srcUnit)
+		srcUnitStr = "°" + srcUnitStr
 	}
-}
 
+	fmt.Print("Enter target unit: ")
+	fmt.Scanf("%c\n", &targetUnit)
+	targetUnit = unicode.ToUpper(targetUnit)
+	targetUnitStr = string(targetUnit)
+
+	if targetUnit != 'K' {
+		targetUnitStr = "°" + targetUnitStr
+	}
+
+	celVal := convertToCelsius(srcVal, srcUnit)
+	targetVal = convertToTarget(celVal, targetUnit)
+
+	fmt.Printf("\n%f %s = %f %s\n", srcVal, srcUnitStr, targetVal, targetUnitStr)
+}
