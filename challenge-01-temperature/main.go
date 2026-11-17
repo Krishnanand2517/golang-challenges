@@ -62,6 +62,13 @@ func main() {
 	}
 
 	celVal := convertToCelsius(srcVal, srcUnit)
+
+	// check for absolute zero
+	if celVal < -273.15 {
+		fmt.Println("Error: Temperature cannot be below absolute zero (-273.15°C / -459.67°F / 0K)")
+		return
+	}
+
 	targetVal = convertToTarget(celVal, targetUnit)
 
 	fmt.Printf("\n%f %s = %f %s\n", srcVal, srcUnitStr, targetVal, targetUnitStr)
