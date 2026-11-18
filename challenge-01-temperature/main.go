@@ -41,14 +41,21 @@ func main() {
 	var srcUnitStr, targetUnitStr string
 
 	fmt.Print("Enter temperature value: ")
-	fmt.Scanf("%f\n", &srcVal)
+	_, err := fmt.Scanf("%f\n", &srcVal)
+	if err != nil {
+		fmt.Println("Invalid input value! Only numbers are allowed.")
+		return
+	}
 
 	fmt.Print("Enter source unit: ")
 	fmt.Scanf("%c\n", &srcUnit)
 	srcUnit = unicode.ToUpper(srcUnit)
 	srcUnitStr = string(srcUnit)
 
-	if srcUnit != 'K' {
+	if srcUnit != 'C' && srcUnit != 'F' && srcUnit != 'K' {
+		fmt.Printf("%c is not a valid unit\n", srcUnit)
+		return
+	} else if srcUnit != 'K' {
 		srcUnitStr = "°" + srcUnitStr
 	}
 
@@ -57,7 +64,10 @@ func main() {
 	targetUnit = unicode.ToUpper(targetUnit)
 	targetUnitStr = string(targetUnit)
 
-	if targetUnit != 'K' {
+	if targetUnit != 'C' && targetUnit != 'F' && targetUnit != 'K' {
+		fmt.Printf("%c is not a valid unit\n", targetUnit)
+		return
+	} else if targetUnit != 'K' {
 		targetUnitStr = "°" + targetUnitStr
 	}
 
@@ -71,5 +81,5 @@ func main() {
 
 	targetVal = convertToTarget(celVal, targetUnit)
 
-	fmt.Printf("\n%f %s = %f %s\n", srcVal, srcUnitStr, targetVal, targetUnitStr)
+	fmt.Printf("\n%.2f %s = %.2f %s\n", srcVal, srcUnitStr, targetVal, targetUnitStr)
 }
