@@ -5,7 +5,7 @@ import (
 	"unicode"
 )
 
-func convertToCelsius(val float64, unit rune) float64 {
+func convertToCelsius(val float64, unit rune) (float64, error) {
 	var calculatedVal float64
 
 	switch unit {
@@ -15,12 +15,14 @@ func convertToCelsius(val float64, unit rune) float64 {
 		calculatedVal = (val - 32) * 5.0 / 9.0
 	case 'K':
 		calculatedVal = val - 273.15
+	default:
+		return 0, fmt.Errorf("Invalid temperature unit %q", unit)
 	}
 
-	return calculatedVal
+	return calculatedVal, nil
 }
 
-func convertToTarget(celVal float64, targetUnit rune) float64 {
+func convertToTarget(celVal float64, targetUnit rune) (float64, error) {
 	var targetVal float64
 
 	switch targetUnit {
@@ -30,9 +32,11 @@ func convertToTarget(celVal float64, targetUnit rune) float64 {
 		targetVal = (celVal * 9.0 / 5.0) + 32
 	case 'K':
 		targetVal = celVal + 273.15
+	default:
+		return 0, fmt.Errorf("Invalid temperature unit %q", targetUnit)
 	}
 
-	return targetVal
+	return targetVal, nil
 }
 
 func main() {
@@ -48,7 +52,11 @@ func main() {
 	}
 
 	fmt.Print("Enter source unit: ")
-	fmt.Scanf("%c\n", &srcUnit)
+	_, err = fmt.Scanf("%c\n", &srcUnit)
+	if err != nil {
+		fmt.Println("Invalid source input!")
+		return
+	}
 	srcUnit = unicode.ToUpper(srcUnit)
 	srcUnitStr = string(srcUnit)
 
@@ -60,7 +68,11 @@ func main() {
 	}
 
 	fmt.Print("Enter target unit: ")
-	fmt.Scanf("%c\n", &targetUnit)
+	_, err = fmt.Scanf("%c\n", &targetUnit)
+	if err != nil {
+		fmt.Println("Invalid target input!")
+		return
+	}
 	targetUnit = unicode.ToUpper(targetUnit)
 	targetUnitStr = string(targetUnit)
 
@@ -71,7 +83,11 @@ func main() {
 		targetUnitStr = "°" + targetUnitStr
 	}
 
-	celVal := convertToCelsius(srcVal, srcUnit)
+	celVal, err := convertToCelsius(srcVal, srcUnit)
+	if (err != nil) {
+		fmt.Println("Error:", err)
+		return
+	}
 
 	// check for absolute zero
 	if celVal < -273.15 {
@@ -79,7 +95,11 @@ func main() {
 		return
 	}
 
-	targetVal = convertToTarget(celVal, targetUnit)
+	targetVal, err = convertToTarget(celVal, targetUnit)
+	if (err != nil) {
+		fmt.Println("Error:", err)
+		return
+	}
 
 	fmt.Printf("\n%.2f %s = %.2f %s\n", srcVal, srcUnitStr, targetVal, targetUnitStr)
 }
