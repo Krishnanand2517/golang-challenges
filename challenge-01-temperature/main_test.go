@@ -64,3 +64,36 @@ func TestTargetConvert(t *testing.T) {
 	}
 }
 
+func TestAbsoluteZero(t *testing.T) {
+	var tests = []struct {
+		name string
+		val float64
+		srcUnit rune
+		expRes bool
+		expErr bool
+	} {
+		{"C - Exact", -273.15, 'C', true, false},
+		{"C - Just below", -273.16, 'C', false, false},
+		{"F - Exact", -459.67, 'F', true, false},
+		{"F - Just below", -459.68, 'F', false, false},
+		{"K - Exact", 0, 'K', true, false},
+		{"K - Just below", -0.01, 'K', false, false},
+		{"Invalid input", 0, 'X', false, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			celVal, err := convertToCelsius(tt.val, tt.srcUnit)
+
+			if (err != nil) != tt.expErr {
+				t.Fatalf("unexpected error state: %v", err)
+			}
+
+			isValid := celVal >= (-273.15 - 1e-6)
+			if !tt.expErr && isValid != tt.expRes {
+				t.Errorf("got valid=%v (for celVal=%v), expected=%v", isValid, celVal, tt.expRes)
+			}
+		})
+	}
+}
+
