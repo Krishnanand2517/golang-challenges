@@ -103,3 +103,4 @@ func main() {
 
 	fmt.Printf("\n%.2f %s = %.2f %s\n", srcVal, srcUnitStr, targetVal, targetUnitStr)
 }
+
